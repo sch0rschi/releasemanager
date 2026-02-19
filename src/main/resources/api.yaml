@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: Release Manager API
+  version: 1.0.0
+  description: |
+    API for tracking system versions.
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /api/v1/deploy:
+    post:
+      tags:
+      - Deployment
+      summary: Report a service deployment
+      operationId: reportDeploymentOfService
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Service'
+      responses:
+        '200':
+          description: System version number after deployment
+          content:
+            application/json:
+              schema:
+                type: integer
+                format: int64
+                minimum: 1
+                example: 3
+        '400':
+          description: Invalid input
+
+  /api/v1/services:
+    get:
+      summary: Get services with version by system version
+      tags:
+        - Deployment
+      operationId: getServicesWithVersionBySystemVersion
+      parameters:
+        - name: systemVersion
+          in: query
+          required: true
+          description: The system version number
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: List of services with version for the given system version
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+        '400':
+          description: Invalid systemVersion parameter
+        '404':
+          description: System version not found
+
+components:
+  schemas:
+
+    Service:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: Service A
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
